@@ -1,0 +1,14 @@
+# Python / backend
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+
+# Node / frontend
+node_modules/
+dist/
+.angular/
+
+# Divers
+.DS_Store

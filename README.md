@@ -27,3 +27,21 @@ uv run uvicorn app.main:app --reload --port 8000
 cd frontend
 npm install
 npm start
+```
+
+## Docker
+
+```bash
+docker compose up --build
+# Frontend : http://localhost:4200
+# API      : http://localhost:8000/docs
+```
+
+Les meilleurs scores sont persistés en SQLite (volume `uno-data`, table `best_scores`).
+
+## Tests
+
+```bash
+cd backend && uv run pytest
+cd frontend && npm run test:ci
+```

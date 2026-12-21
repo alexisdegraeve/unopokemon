@@ -1,0 +1,123 @@
+import pytest
+
+from app.deck import build_deck
+from app.game import Game, RuleError
+from app.models import Card
+
+
+class FakePlayer:
+    def __init__(self, name: str, score: int) -> None:
+        self.name = name
+        self.score = score
+
+
+def make_game() -> Game:
+    game = Game("test", "duo", ["Alice", "Bob"])
+    # Déterminisme : la carte retournée peut avoir changé le tour / le sens.
+    game.current = 0
+    game.direction = 1
+    return game
+
+
+def test_deck_is_complete() -> None:
+    deck = build_deck()
+    assert len(deck) == 108
+    assert sum(c.value == "wild4" for c in deck) == 4
+    assert sum(c.color == "red" for c in deck) == 25
+
+
+def test_deal_and_turn_up_card() -> None:
+    game = make_game()
+    assert all(len(p.hand) >= 7 for p in game.players)
+    assert len(game.discard) == 1
+    assert game.discard[-1].color != "wild"
+    assert game.active_color == game.discard[-1].color
+
+
+def test_play_matching_color_and_reject_invalid() -> None:
+    game = make_game()
+    player = game.player
+    good = Card(id="good", color=game.active_color, value="9")
+    player.hand.append(good)
+    game.play(player.id, "good")
+    assert good in game.discard
+    assert game.player is not player
+
+    game = make_game()
+    player = game.player
+    top = game.discard[-1]
+    other = next(c for c in game.COLORS if c != game.active_color)
+    bad = Card(id="bad", color=other, value="9" if top.value != "9" else "8")
+    player.hand.append(bad)
+    with pytest.raises(RuleError):
+        game.play(player.id, "bad")
+
+
+def test_draw_two_gives_cards_and_skips() -> None:
+    game = make_game()
+    player = game.player
+    victim = game.next_player()
+    before = len(victim.hand)
+    player.hand.append(Card(id="d2", color=game.active_color, value="draw2"))
+    game.play(player.id, "d2")
+    assert len(victim.hand) == before + 2
+    assert game.player is player
+
+
+def test_reverse_acts_as_skip_with_two_players() -> None:
+    game = make_game()
+    player = game.player
+    player.hand.append(Card(id="rev", color=game.active_color, value="reverse"))
+    game.play(player.id, "rev")
+    assert game.player is player
+
+
+def test_wild_four_draws_and_sets_color() -> None:
+    game = make_game()
+    player = game.player
+    victim = game.next_player()
+    before = len(victim.hand)
+    player.hand.append(Card(id="w4", color="wild", value="wild4"))
+    game.play(player.id, "w4", "green")
+    assert game.active_color == "green"
+    assert len(victim.hand) == before + 4
+    assert game.player is player
+
+
+def test_round_end_and_scoring() -> None:
+    game = make_game()
+    player = game.player
+    player.hand = [Card(id="win", color=game.active_color, value="5")]
+    game.players[1].hand = [
+        Card(id="a", color="red", value="7"),
+        Card(id="b", color="wild", value="wild4"),
+    ]
+    game.play(player.id, "win")
+    assert game.phase == "round_over"
+    assert game.winner == player.id
+    assert player.score == 57
+
+
+def test_uno_penalty_when_not_called() -> None:
+    game = make_game()
+    player = game.player
+    player.hand = [
+        Card(id="c1", color=game.active_color, value="5"),
+        Card(id="c2", color="red", value="1"),
+    ]
+    game.play(player.id, "c1")
+    assert game.uno_pending == player.id
+    before = len(player.hand)
+    game.draw(game.player.id)
+    assert len(player.hand) == before + 2
+
+
+def test_best_score_is_kept_in_db(tmp_path, monkeypatch) -> None:
+    import app.db as db
+
+    monkeypatch.setattr(db, "DB_PATH", str(tmp_path / "scores.db"))
+    db.init_db()
+    db.save_scores([FakePlayer("Alice", 120), FakePlayer("Bob", 40)])
+    db.save_scores([FakePlayer("Alice", 80), FakePlayer("Bob", 90)])
+    rows = {r["name"]: r["score"] for r in db.best_scores()}
+    assert rows == {"Alice": 120, "Bob": 90}
