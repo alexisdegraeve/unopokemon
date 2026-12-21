@@ -162,7 +162,20 @@
     position: relative;
     flex: none;
     box-shadow: 0 3px 10px #00000059;
+    transform-origin: 50% 50%; /* centre de la boîte */
+    animation: spin-45 2s linear infinite;
 }
+
+@keyframes spin-45 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(45deg);
+  }
+}
+
+
 .back small {
   position: absolute;
   bottom: 5px;
