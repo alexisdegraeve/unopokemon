@@ -1,15 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 
-import { colorName, face } from './cards';
+import { colorName, face, seatOf } from './cards';
+import { CreatureComponent } from './creature.component';
 import { GameService } from './game.service';
 import { Card } from './models';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  imports: [CreatureComponent],
   template: `
     <header class="top">
-      <h1>⚡ UnoPokemon</h1>
+      <h1><span class="ball"></span> ⚡ UnoPokemon</h1>
       @if (game()) {
         <button class="ghost" (click)="reset()">Nouvelle partie</button>
       }
@@ -21,7 +23,13 @@ import { Card } from './models';
 
     @if (!game()) {
       <section class="lobby panel">
-        <h2>Nouvelle partie</h2>
+        <div class="hero">
+          <app-creature color="yellow" class="hero-fig" />
+          <app-creature color="red" class="hero-fig" />
+          <app-creature color="blue" class="hero-fig" />
+          <app-creature color="green" class="hero-fig" />
+        </div>
+        <h2>Attrapez-les tous !</h2>
         <div class="modes">
           <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
           <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
@@ -38,7 +46,7 @@ import { Card } from './models';
             <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
           </label>
         }
-        <button class="primary" (click)="start()">Commencer</button>
+        <button class="primary" (click)="start()">Lancer la partie</button>
       </section>
     } @else if (game(); as g) {
       <main class="layout">
@@ -54,22 +62,34 @@ import { Card } from './models';
           </div>
           <p class="message">{{ g.message }}</p>
 
-          <div class="table">
-            <div class="piles">
-              <button class="card back" (click)="draw()" [disabled]="!canDraw()">
-                <span>🂠</span><small>{{ g.draw_pile }}</small>
-              </button>
-              <div [class]="'card c-' + g.top_card.color">
-                <span>{{ face(g.top_card) }}</span>
-              </div>
-            </div>
-            <div class="players">
-              @for (p of g.players; track p.id) {
-                <div class="player" [class.current]="p.id === g.current_player">
-                  <span class="who">{{ p.is_bot ? '🤖' : '🙂' }} {{ p.name }}</span>
-                  <span class="stats"><b>{{ p.score }}</b> pts · {{ p.card_count }} cartes</span>
+          <div class="arena">
+            @for (p of g.players; track p.id; let i = $index) {
+              <div
+                [class]="
+                  'seat seat-' +
+                  seatOf(i, g.players.length) +
+                  (p.is_bot ? ' bot' : ' human')
+                "
+                [class.active]="p.id === g.current_player"
+              >
+                <div class="seat-name">{{ p.is_bot ? '🤖' : '🧢' }} {{ p.name }}</div>
+                <div class="seat-score"><b>{{ p.score }}</b> pts</div>
+                <div class="seat-cards">
+                  @for (m of minis(p.card_count); track m) {
+                    <span class="mini"></span>
+                  }
+                  <span class="count">×{{ p.card_count }}</span>
                 </div>
-              }
+              </div>
+            }
+            <div class="center">
+              <button class="card back" (click)="draw()" [disabled]="!canDraw()">
+                <span class="back-icon">◓</span><small>{{ g.draw_pile }}</small>
+              </button>
+              <div [class]="'card table-card c-' + g.top_card.color">
+                <app-creature [color]="g.top_card.color" class="figurine" />
+                <span class="value">{{ face(g.top_card) }}</span>
+              </div>
             </div>
           </div>
 
@@ -80,11 +100,12 @@ import { Card } from './models';
           <div class="hand">
             @for (c of g.hand; track c.id) {
               <button
-                [class]="'card c-' + c.color"
+                [class]="'card hand-card c-' + c.color"
                 (click)="onCard(c)"
                 [disabled]="g.phase !== 'playing'"
               >
-                <span>{{ face(c) }}</span>
+                <app-creature [color]="c.color" class="figurine" />
+                <span class="value">{{ face(c) }}</span>
               </button>
             } @empty {
               <p class="muted">Aucune carte.</p>
@@ -144,14 +165,19 @@ import { Card } from './models';
     `
       :host {
         display: block;
-        max-width: 1100px;
+        max-width: 1180px;
         margin: 0 auto;
         padding: 16px;
       }
       h1 {
         margin: 0;
-        font-size: clamp(22px, 4vw, 34px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(22px, 4vw, 36px);
         letter-spacing: 1px;
+        color: #ffcb05;
+        text-shadow: 2px 2px 0 #22345c, 0 0 24px rgba(255, 203, 5, 0.25);
       }
       h2,
       h3 {
@@ -162,25 +188,59 @@ import { Card } from './models';
         justify-content: space-between;
         align-items: center;
         gap: 12px;
+        margin-bottom: 14px;
+      }
+      .ball {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 3px solid #1b2333;
+        background: linear-gradient(#ee1515 0 45%, #1b2333 45% 55%, #f4f4f4 55% 100%);
+        position: relative;
+        flex: none;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      }
+      .ball::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #f4f4f4;
+        border: 3px solid #1b2333;
       }
       .panel {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 18px;
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 20px;
         padding: 16px;
-        backdrop-filter: blur(6px);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
       }
       .lobby {
-        max-width: 460px;
-        margin: 40px auto;
+        max-width: 500px;
+        margin: 32px auto;
         display: flex;
         flex-direction: column;
         gap: 14px;
+        text-align: center;
+      }
+      .hero {
+        display: flex;
+        justify-content: center;
+        gap: 2px;
+      }
+      .hero-fig {
+        width: 58px;
+        height: 58px;
       }
       .modes {
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+        justify-content: center;
       }
       label {
         display: flex;
@@ -188,6 +248,7 @@ import { Card } from './models';
         gap: 6px;
         font-size: 14px;
         color: #c9d3e6;
+        text-align: left;
       }
       input {
         padding: 11px 12px;
@@ -217,8 +278,8 @@ import { Card } from './models';
       }
       button.active,
       .primary {
-        background: #ffcc33;
-        border-color: #ffcc33;
+        background: #ffcb05;
+        border-color: #ffcb05;
         color: #20180a;
         font-weight: 700;
       }
@@ -235,15 +296,7 @@ import { Card } from './models';
         display: grid;
         grid-template-columns: minmax(0, 1fr) 260px;
         gap: 16px;
-        margin-top: 18px;
-      }
-      @media (max-width: 800px) {
-        .layout {
-          grid-template-columns: 1fr;
-        }
-        .scores {
-          order: -1;
-        }
+        margin-top: 8px;
       }
       .meta {
         display: flex;
@@ -255,52 +308,152 @@ import { Card } from './models';
       }
       .message {
         min-height: 22px;
-        margin: 8px 0 14px;
+        margin: 8px 0 12px;
         color: #ffe9a8;
       }
-      .table {
-        display: flex;
-        gap: 20px;
-        flex-wrap: wrap;
-        align-items: flex-start;
-      }
-      .piles {
-        display: flex;
-        gap: 14px;
+      .arena {
+        display: grid;
+        grid-template-columns: minmax(120px, 1fr) auto minmax(120px, 1fr);
+        grid-template-rows: auto minmax(180px, auto) auto;
+        grid-template-areas:
+          '. top .'
+          'left center right'
+          '. bottom .';
+        gap: 12px;
         align-items: center;
+        justify-items: center;
+        padding: 16px;
+        border-radius: 24px;
+        border: 1px dashed rgba(255, 255, 255, 0.12);
+        background:
+          radial-gradient(ellipse at center, rgba(255, 203, 5, 0.1), transparent 65%),
+          repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0 12px, transparent 12px 24px);
+        min-height: 430px;
       }
-      .card {
-        width: 76px;
-        height: 108px;
-        border-radius: 12px;
-        border: 2px solid rgba(255, 255, 255, 0.7);
+      .seat {
+        width: 100%;
+        max-width: 220px;
+        background: rgba(13, 22, 42, 0.85);
+        border: 1px solid #2e3d63;
+        border-radius: 14px;
+        padding: 9px 12px;
+        transition: 0.2s;
+      }
+      .seat.bot {
+        max-width: 170px;
+        padding: 6px 10px;
+        font-size: 12px;
+        opacity: 0.92;
+      }
+      .seat.human {
+        border-color: #3d5a9c;
+      }
+      .seat.active {
+        border-color: #ffcb05;
+        box-shadow: 0 0 18px rgba(255, 203, 5, 0.35);
+        transform: scale(1.03);
+      }
+      .seat-top {
+        grid-area: top;
+      }
+      .seat-right {
+        grid-area: right;
+      }
+      .seat-bottom {
+        grid-area: bottom;
+      }
+      .seat-left {
+        grid-area: left;
+      }
+      .seat-name {
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .seat-score {
+        color: #aeb9d4;
+        font-size: 13px;
+        margin: 2px 0 4px;
+      }
+      .seat-score b {
+        color: #ffcb05;
+      }
+      .seat-cards {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        min-height: 16px;
+      }
+      .mini {
+        width: 11px;
+        height: 15px;
+        border-radius: 2px;
+        border: 1px solid #1b2333;
+        background: linear-gradient(#ee1515 0 45%, #1b2333 45% 55%, #f4f4f4 55%);
+        margin-right: -3px;
+      }
+      .count {
+        margin-left: 8px;
+        color: #aeb9d4;
+        font-size: 12px;
+      }
+      .center {
+        grid-area: center;
+        display: flex;
+        gap: 18px;
         align-items: center;
         justify-content: center;
-        font-weight: 800;
-        font-size: 26px;
-        color: #fff;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-        padding: 0;
-        position: relative;
       }
-      .card span {
-        background: rgba(255, 255, 255, 0.9);
+      .card {
+        position: relative;
+        width: clamp(84px, 8vw, 112px);
+        aspect-ratio: 3 / 4;
+        border-radius: 14px;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+        padding: 0;
+        overflow: hidden;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+        transition: transform 0.15s, filter 0.15s;
+      }
+      .card:hover:not(:disabled) {
+        transform: translateY(-6px);
+        filter: brightness(1.08);
+      }
+      .card:disabled {
+        opacity: 0.75;
+        cursor: not-allowed;
+      }
+      .figurine {
+        position: absolute;
+        inset: 10% 8% 18%;
+      }
+      .value {
+        position: absolute;
+        right: 7px;
+        bottom: 5px;
+        background: #fff;
         color: #182033;
-        border-radius: 50% / 40%;
-        padding: 8px 12px;
-        font-size: 20px;
-        text-shadow: none;
-        transform: rotate(-20deg);
+        border-radius: 999px;
+        padding: 0 7px;
+        font-size: 14px;
+        font-weight: 900;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+      .table-card {
+        width: clamp(110px, 12vw, 150px);
+      }
+      .hand-card {
+        width: clamp(104px, 12vw, 136px);
+        cursor: pointer;
+      }
+      .hand-card:hover:not(:disabled) {
+        transform: translateY(-10px) rotate(-1deg);
       }
       .c-red {
         background: linear-gradient(160deg, #ff6b6b, #c62828);
       }
       .c-yellow {
         background: linear-gradient(160deg, #ffd54f, #f9a825);
-        color: #3a2a00;
       }
       .c-green {
         background: linear-gradient(160deg, #66bb6a, #2e7d32);
@@ -312,45 +465,41 @@ import { Card } from './models';
         background: conic-gradient(from 45deg, #e53935, #fdd835, #43a047, #1e88e5, #e53935);
       }
       .back {
-        background: radial-gradient(circle at 50% 40%, #e53935 0 28%, #fff 29% 34%, #222 35% 100%);
+        background: radial-gradient(
+          circle at 50% 42%,
+          #ee1515 0 30%,
+          #f4f4f4 31% 38%,
+          #1b2333 39% 100%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .back-icon {
+        font-size: 26px;
+        color: #fff;
       }
       .back small {
         position: absolute;
-        bottom: 4px;
+        bottom: 5px;
         right: 8px;
-        font-size: 12px;
         color: #fff;
-      }
-      .players {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        flex: 1;
-        min-width: 180px;
-      }
-      .player {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        padding: 9px 12px;
-        border-radius: 10px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid transparent;
-        font-size: 14px;
-      }
-      .player.current {
-        border-color: #ffcc33;
-        background: rgba(255, 204, 51, 0.12);
-      }
-      .stats {
-        color: #aeb9d4;
-        white-space: nowrap;
+        font-weight: 700;
       }
       .hand-head {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin: 20px 0 10px;
+        margin: 22px 0 12px;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .hand {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        min-height: 140px;
+        padding: 6px 2px 14px;
       }
       .uno {
         background: #e53935;
@@ -361,18 +510,6 @@ import { Card } from './models';
         background: #43a047;
         border-color: #43a047;
         box-shadow: 0 0 0 4px rgba(67, 160, 71, 0.3);
-      }
-      .hand {
-        display: flex;
-        gap: 10px;
-        flex-wrap: wrap;
-        min-height: 112px;
-      }
-      .hand .card {
-        cursor: pointer;
-      }
-      .hand .card:hover:not(:disabled) {
-        transform: translateY(-8px);
       }
       .scores h3 {
         margin-bottom: 12px;
@@ -423,8 +560,8 @@ import { Card } from './models';
         animation: pop 0.35s ease-out;
       }
       .overlay.win .end-box {
-        border-color: #ffcc33;
-        box-shadow: 0 0 40px rgba(255, 204, 51, 0.35);
+        border-color: #ffcb05;
+        box-shadow: 0 0 40px rgba(255, 203, 5, 0.35);
       }
       .big {
         font-size: 72px;
@@ -464,6 +601,51 @@ import { Card } from './models';
         border: 1px solid #fff;
         vertical-align: middle;
       }
+      @media (max-width: 860px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .scores {
+          order: -1;
+        }
+      }
+      @media (max-width: 640px) {
+        :host {
+          padding: 10px;
+        }
+        .arena {
+          grid-template-columns: 1fr 1fr;
+          grid-template-rows: auto auto auto auto;
+          grid-template-areas:
+            'top top'
+            'left right'
+            'center center'
+            'bottom bottom';
+          min-height: 0;
+          padding: 10px;
+          gap: 8px;
+        }
+        .seat,
+        .seat.bot {
+          max-width: none;
+          width: 100%;
+        }
+        .center {
+          gap: 10px;
+        }
+        .card {
+          width: clamp(70px, 20vw, 96px);
+        }
+        .table-card {
+          width: clamp(88px, 24vw, 116px);
+        }
+        .hand-card {
+          width: clamp(76px, 22vw, 104px);
+        }
+        .hand {
+          min-height: 0;
+        }
+      }
     `,
   ],
 })
@@ -482,6 +664,7 @@ export class AppComponent {
 
   readonly face = face;
   readonly colorName = colorName;
+  readonly seatOf = seatOf;
 
   readonly won = computed(() => {
     const g = this.game();
@@ -503,8 +686,15 @@ export class AppComponent {
     return (event.target as HTMLInputElement).value;
   }
 
+  minis(count: number): number[] {
+    return Array.from({ length: Math.min(count, 6) }, (_, i) => i);
+  }
+
   start(): void {
-    this.svc.create(this.mode(), this.mode() === 'duo' ? [this.name1(), this.name2()] : [this.name1()]);
+    this.svc.create(
+      this.mode(),
+      this.mode() === 'duo' ? [this.name1(), this.name2()] : [this.name1()],
+    );
   }
 
   reset(): void {
