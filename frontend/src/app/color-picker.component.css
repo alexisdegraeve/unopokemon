@@ -1,0 +1,15 @@
+.picker {
+  max-width: 340px;
+  width: 100%;
+  text-align: center;
+}
+.colors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.color-btn {
+  padding: 16px;
+  font-weight: 700;
+  border: none;
+}

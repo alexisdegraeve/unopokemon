@@ -1,0 +1,65 @@
+<section class="board panel">
+  <div class="meta">
+    <span>Manche {{ game.round }}</span>
+    <span>Sens {{ game.direction === 1 ? '↻' : '↺' }}</span>
+    <span>
+      Couleur
+      <b [class]="'dot c-' + game.active_color"></b>
+      {{ colorName(game.active_color) }}
+    </span>
+  </div>
+  <p class="message">{{ game.message }}</p>
+
+  <div class="arena">
+    @for (p of game.players; track p.id; let i = $index) {
+      <div
+        [class]="
+          'seat seat-' +
+          seatOf(i, game.players.length) +
+          (p.is_bot ? ' bot' : ' human')
+        "
+        [class.active]="p.id === game.current_player"
+      >
+        <div class="seat-name">{{ p.is_bot ? '🤖' : '🧢' }} {{ p.name }}</div>
+        <div class="seat-score"><b>{{ p.score }}</b> pts</div>
+        <div class="seat-cards">
+          @for (m of minis(p.card_count); track m) {
+            <span class="mini"></span>
+          }
+          <span class="count">×{{ p.card_count }}</span>
+        </div>
+      </div>
+    }
+    <div class="center">
+      <button class="card back" (click)="draw()" [disabled]="!canDraw()">
+        <span class="back-icon">◓</span><small>{{ game.draw_pile }}</small>
+      </button>
+      <div [class]="'card table-card c-' + game.top_card.color">
+        <app-pokemon-sprite [color]="game.top_card.color" class="figurine" />
+        <span class="value">{{ face(game.top_card) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hand-head">
+    <h3>Main de {{ game.current_name }}</h3>
+    <button class="uno" [class.armed]="unoArmed()" (click)="toggleUno()">UNO !</button>
+  </div>
+  <div class="hand">
+    @for (c of game.hand; track c.id) {
+      <button
+        [class]="'card hand-card c-' + c.color"
+        (click)="onCard(c)"
+        [disabled]="game.phase !== 'playing'"
+      >
+        <app-pokemon-sprite [color]="c.color" class="figurine" />
+        <span class="value">{{ face(c) }}</span>
+      </button>
+    } @empty {
+      <p class="muted">Aucune carte.</p>
+    }
+  </div>
+  @if (game.must_play_or_pass) {
+    <button class="ghost" (click)="pass()">Passer</button>
+  }
+</section>

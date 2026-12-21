@@ -1,0 +1,5 @@
+@for (b of best(); track b.name) {
+  <div class="score-row"><span>{{ b.name }}</span><b>{{ b.score }}</b></div>
+} @empty {
+  <p class="muted">Aucun score enregistré.</p>
+}

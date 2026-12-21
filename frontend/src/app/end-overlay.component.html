@@ -1,0 +1,16 @@
+<div class="overlay" [class.win]="won()">
+  <div class="end-box">
+    <div class="big">{{ won() ? '🎉' : '💤' }}</div>
+    <h2>{{ endTitle() }}</h2>
+    <p>{{ game.message }}</p>
+    <div class="end-scores">
+      @for (p of game.players; track p.id) {
+        <span>{{ p.name }} : <b>{{ p.score }}</b></span>
+      }
+    </div>
+    @if (game.phase === 'round_over') {
+      <button class="primary" (click)="nextRound()">Manche suivante</button>
+    }
+    <button class="ghost" (click)="reset()">Nouvelle partie</button>
+  </div>
+</div>

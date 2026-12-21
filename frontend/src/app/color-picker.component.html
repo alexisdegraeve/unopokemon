@@ -1,0 +1,12 @@
+<div class="overlay">
+  <div class="picker panel">
+    <h3>Choisissez une couleur</h3>
+    <div class="colors">
+      @for (c of colors; track c) {
+        <button [class]="'color-btn c-' + c" (click)="chooseColor(c)">
+          {{ colorName(c) }}
+        </button>
+      }
+    </div>
+  </div>
+</div>

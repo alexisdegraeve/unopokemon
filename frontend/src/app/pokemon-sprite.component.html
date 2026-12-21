@@ -1,0 +1,12 @@
+@if (broken()) {
+  <span class="fallback">🎴</span>
+} @else {
+  <img
+    [src]="url()"
+    [alt]="info().name"
+    [class.pixel]="!artwork()"
+    (error)="broken.set(true)"
+    loading="lazy"
+    decoding="async"
+  />
+}

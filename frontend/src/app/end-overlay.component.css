@@ -1,0 +1,44 @@
+.end-box {
+  background: #141d33;
+  border: 1px solid #35405c;
+  border-radius: 22px;
+  padding: 26px;
+  text-align: center;
+  max-width: 420px;
+  width: 100%;
+  animation: pop 0.35s ease-out;
+}
+.overlay.win .end-box {
+  border-color: #ffcb05;
+  box-shadow: 0 0 40px rgba(255, 203, 5, 0.35);
+}
+.big {
+  font-size: 72px;
+  line-height: 1;
+  animation: bounce 0.9s infinite alternate ease-in-out;
+}
+@keyframes bounce {
+  from {
+    transform: translateY(0) rotate(-8deg);
+  }
+  to {
+    transform: translateY(-16px) rotate(8deg);
+  }
+}
+@keyframes pop {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.end-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 14px 0;
+  color: #c9d3e6;
+}

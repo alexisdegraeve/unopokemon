@@ -1,0 +1,27 @@
+<section class="lobby panel">
+  <div class="hero">
+    <app-pokemon-sprite color="yellow" class="hero-fig" />
+  </div>
+  <h2>Attrapez-les tous !</h2>
+  <div class="modes">
+    <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
+    <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
+      🤖 1 joueur + 3 bots
+    </button>
+  </div>
+  <label>
+    Joueur 1
+    <input [value]="name1()" (input)="name1.set(value($event))" placeholder="Votre nom" />
+  </label>
+  @if (mode() === 'duo') {
+    <label>
+      Joueur 2
+      <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
+    </label>
+  }
+  <button class="primary" (click)="start()">Lancer la partie</button>
+  <div class="lobby-scores">
+    <h3><img class="pika-mini" [src]="pikachuPixel" alt="" /> 🏆 Meilleurs scores</h3>
+    <app-score-list />
+  </div>
+</section>

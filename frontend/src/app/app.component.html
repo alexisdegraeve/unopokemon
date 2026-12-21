@@ -1,0 +1,28 @@
+<header class="top">
+  <h1>
+    <span class="ball"></span> ⚡ UnoPokemon
+    <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
+  </h1>
+  @if (game()) {
+    <button class="ghost" (click)="reset()">Nouvelle partie</button>
+  }
+</header>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (!game()) {
+  <app-lobby />
+} @else if (game(); as g) {
+  <main class="layout">
+    <app-board [game]="g" />
+    <app-scores />
+  </main>
+  @if (pendingCard()) {
+    <app-color-picker />
+  }
+  @if (g.phase !== 'playing') {
+    <app-end-overlay [game]="g" />
+  }
+}

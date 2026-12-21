@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 
-import { BestScore, GameState } from './models';
+import { BestScore, Card, GameState } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class GameService {
@@ -10,6 +10,14 @@ export class GameService {
   readonly game = signal<GameState | null>(null);
   readonly best = signal<BestScore[]>([]);
   readonly error = signal('');
+
+  // État de la partie en cours (UI)
+  readonly mode = signal<'duo' | 'bots'>('duo');
+  readonly name1 = signal('');
+  readonly name2 = signal('');
+  readonly unoArmed = signal(false);
+  readonly pendingCard = signal<Card | null>(null);
+  readonly colors = ['red', 'yellow', 'green', 'blue'];
 
   constructor() {
     this.loadBest();
@@ -26,15 +34,17 @@ export class GameService {
     this.post('/api/games', { mode, names });
   }
 
-  play(cardId: string, color: string | undefined, uno: boolean): void {
+  play(cardId: string, color?: string): void {
     const game = this.game();
     if (!game) return;
     this.post(`/api/games/${game.id}/play`, {
       player_id: game.current_player,
       card_id: cardId,
       color: color ?? null,
-      uno,
+      uno: this.unoArmed(),
     });
+    this.unoArmed.set(false);
+    this.pendingCard.set(null);
   }
 
   draw(): void {
@@ -52,6 +62,12 @@ export class GameService {
   nextRound(): void {
     const game = this.game();
     if (game) this.post(`/api/games/${game.id}/next-round`, {});
+  }
+
+  reset(): void {
+    this.game.set(null);
+    this.unoArmed.set(false);
+    this.pendingCard.set(null);
   }
 
   private playerAction(action: 'draw' | 'pass' | 'uno'): void {
