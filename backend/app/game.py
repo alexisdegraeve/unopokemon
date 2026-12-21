@@ -23,7 +23,7 @@ class Game:
     def __init__(self, game_id: str, mode: str = "duo", names: list[str] | None = None) -> None:
         names = [n.strip() for n in (names or [])]
         if mode == "bots":
-            defaults = ["Vous", "Bot Rouge", "Bot Bleu", "Bot Vert"]
+            defaults = ["Vous [Yellow]", "Raichu [Red]", "Machollo [Blue]", "Schiggy [Green]"]
             count = 4
         else:
             defaults = ["Joueur 1", "Joueur 2"]
