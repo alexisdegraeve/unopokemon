@@ -18,6 +18,7 @@ export class LobbyComponent {
   readonly name1 = this.svc.name1;
   readonly name2 = this.svc.name2;
   readonly pikachuPixel = spriteUrl(PIKACHU);
+  readonly pikachuArt = spriteUrl(PIKACHU, true);
 
   value(event: Event): string {
     return (event.target as HTMLInputElement).value;
