@@ -32,7 +32,7 @@
     }
     <div class="center">
       <button class="card back" (click)="draw()" [disabled]="!canDraw()">
-        <span class="back-icon">◓</span><small>{{ game.draw_pile }}</small>
+        <span class="back-icon"></span><small>{{ game.draw_pile }}</small>
       </button>
       <div [class]="'card table-card c-' + game.top_card.color">
         <app-pokemon-sprite [color]="game.top_card.color" class="figurine" />

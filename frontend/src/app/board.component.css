@@ -131,13 +131,11 @@
   position: absolute;
   right: 7px;
   bottom: 5px;
-  background: #fff;
-  color: #182033;
-  border-radius: 999px;
+  color: #fff;
   padding: 0 7px;
-  font-size: 14px;
+  font-size: 28px;
   font-weight: 900;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+  text-shadow: 1px 1px 2px black;
 }
 .table-card {
   width: clamp(110px, 12vw, 150px);
@@ -150,19 +148,20 @@
   transform: translateY(-10px) rotate(-1deg);
 }
 .back {
-  background: radial-gradient(
-    circle at 50% 42%,
-    #ee1515 0 30%,
-    #f4f4f4 31% 38%,
-    #1b2333 39% 100%
-  );
+  background:#1b2333;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 .back-icon {
-  font-size: 26px;
-  color: #fff;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid #1b2333;
+    background: linear-gradient(#ee1515 0 45%, #1b2333 45% 55%, #f4f4f4 55% 100%);
+    position: relative;
+    flex: none;
+    box-shadow: 0 3px 10px #00000059;
 }
 .back small {
   position: absolute;

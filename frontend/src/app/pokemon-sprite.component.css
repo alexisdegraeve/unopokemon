@@ -13,6 +13,10 @@ img {
 }
 img.pixel {
   image-rendering: pixelated;
+  object-fit: cover;
+  display: flex;
+  height: auto;
+  margin-bottom: 2rem;
 }
 .fallback {
   font-size: 30px;
