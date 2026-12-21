@@ -1,17 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 
 import { colorName, face, seatOf } from './cards';
-import { CreatureComponent } from './creature.component';
+import { PokemonSpriteComponent } from './pokemon-sprite.component';
+import { PIKACHU, spriteUrl } from './sprites';
 import { GameService } from './game.service';
 import { Card } from './models';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CreatureComponent],
+  imports: [PokemonSpriteComponent],
   template: `
     <header class="top">
-      <h1><span class="ball"></span> ⚡ UnoPokemon</h1>
+      <h1>
+        <span class="ball"></span> ⚡ UnoPokemon
+        <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
+      </h1>
       @if (game()) {
         <button class="ghost" (click)="reset()">Nouvelle partie</button>
       }
@@ -24,10 +28,7 @@ import { Card } from './models';
     @if (!game()) {
       <section class="lobby panel">
         <div class="hero">
-          <app-creature color="yellow" class="hero-fig" />
-          <app-creature color="red" class="hero-fig" />
-          <app-creature color="blue" class="hero-fig" />
-          <app-creature color="green" class="hero-fig" />
+          <app-pokemon-sprite color="yellow" class="hero-fig" />
         </div>
         <h2>Attrapez-les tous !</h2>
         <div class="modes">
@@ -47,6 +48,14 @@ import { Card } from './models';
           </label>
         }
         <button class="primary" (click)="start()">Lancer la partie</button>
+        <div class="lobby-scores">
+          <h3><img class="pika-mini" [src]="pikachuPixel" alt="" /> 🏆 Meilleurs scores</h3>
+          @for (b of best(); track b.name) {
+            <div class="score-row"><span>{{ b.name }}</span><b>{{ b.score }}</b></div>
+          } @empty {
+            <p class="muted">Aucun score enregistré.</p>
+          }
+        </div>
       </section>
     } @else if (game(); as g) {
       <main class="layout">
@@ -87,7 +96,7 @@ import { Card } from './models';
                 <span class="back-icon">◓</span><small>{{ g.draw_pile }}</small>
               </button>
               <div [class]="'card table-card c-' + g.top_card.color">
-                <app-creature [color]="g.top_card.color" class="figurine" />
+                <app-pokemon-sprite [color]="g.top_card.color" class="figurine" />
                 <span class="value">{{ face(g.top_card) }}</span>
               </div>
             </div>
@@ -104,7 +113,7 @@ import { Card } from './models';
                 (click)="onCard(c)"
                 [disabled]="g.phase !== 'playing'"
               >
-                <app-creature [color]="c.color" class="figurine" />
+                <app-pokemon-sprite [color]="c.color" class="figurine" />
                 <span class="value">{{ face(c) }}</span>
               </button>
             } @empty {
@@ -117,7 +126,10 @@ import { Card } from './models';
         </section>
 
         <aside class="scores panel">
-          <h3>🏆 Meilleurs scores</h3>
+          <div class="pika-head">
+            <img class="pika" [src]="pikachuPixel" alt="Pikachu" />
+            <h3>🏆 Meilleurs scores</h3>
+          </div>
           @for (b of best(); track b.name) {
             <div class="score-row"><span>{{ b.name }}</span><b>{{ b.score }}</b></div>
           } @empty {
@@ -233,8 +245,57 @@ import { Card } from './models';
         gap: 2px;
       }
       .hero-fig {
-        width: 58px;
-        height: 58px;
+        width: 72px;
+        height: 72px;
+      }
+      .title-pika {
+        width: 52px;
+        height: 52px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+        animation: pika-wave 1.2s infinite alternate ease-in-out;
+      }
+      @keyframes pika-wave {
+        from {
+          transform: rotate(-6deg) translateY(0);
+        }
+        to {
+          transform: rotate(6deg) translateY(-4px);
+        }
+      }
+      .pika {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        flex: none;
+      }
+      .pika-mini {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+        image-rendering: pixelated;
+        vertical-align: -4px;
+      }
+      .pika-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .pika-head h3 {
+        margin: 0;
+      }
+      .lobby-scores {
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 12px;
+        margin-top: 4px;
+        text-align: left;
+      }
+      .lobby-scores h3 {
+        display: flex;
+        align-items: center;
+        gap: 6px;
       }
       .modes {
         display: flex;
@@ -665,6 +726,8 @@ export class AppComponent {
   readonly face = face;
   readonly colorName = colorName;
   readonly seatOf = seatOf;
+  readonly pikachuArt = spriteUrl(PIKACHU, true);
+  readonly pikachuPixel = spriteUrl(PIKACHU);
 
   readonly won = computed(() => {
     const g = this.game();

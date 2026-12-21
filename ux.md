@@ -6,14 +6,20 @@
 - Motifs Pokéball (header, dos des cartes), titre jaune avec contour sombre.
 - Typographie ronde et lisible, pas de librairie UI externe (CSS pur).
 
-## Créatures vectorielles
-- Chaque carte affiche une **figurine SVG originale** de style Pokémon :
-  - rouge → créature feu (flamme),
-  - jaune → créature électrique (éclair),
-  - vert → créature plante (feuille),
-  - bleu → créature eau (aileron),
-  - joker → créature étoile multicolore.
-- Les figurines sont des composants SVG inline (`app-creature`), sans image externe.
+## Sprites PokeAPI
+- Les figurines sont les **sprites officiels gratuits de PokeAPI**
+  (`https://pokeapi.co/sprites`, images servies depuis le dépôt GitHub `PokeAPI/sprites`) :
+  - rouge → Salamèche (#4),
+  - jaune → Pikachu (#25),
+  - vert → Bulbizarre (#1),
+  - bleu → Carapuce (#7),
+  - joker → Mew (#151).
+- URL carte : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/{id}.png`
+  (rendu pixel-art, `image-rendering: pixelated`).
+- URL grand format (artwork officiel) pour Pikachu dans le titre.
+- **Pikachu (#25) est visible dans le titre**, dans le tableau des scores du lobby
+  et dans le panneau des scores en jeu.
+- En cas d'image indisponible (hors ligne), une carte emoji de secours est affichée.
 - La valeur de la carte reste visible dans une pastille blanche en bas à droite.
 
 ## Cartes
@@ -59,7 +65,8 @@
 4. **Overlays** : choix de couleur (joker), fin de manche / partie.
 
 ## Critères d'acceptation
-- [ ] Les cartes affichent une figurine SVG et sont nettement plus grandes.
+- [ ] Les cartes affichent un sprite PokeAPI et sont nettement plus grandes.
+- [ ] Pikachu apparaît dans le titre et les tableaux de scores.
 - [ ] Les 4 sièges sont placés bas / droite / haut / gauche.
 - [ ] L'interface est utilisable de 360 px à 1440 px.
 - [ ] `npm run test:ci` et `npm run build` passent.
