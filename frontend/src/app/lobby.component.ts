@@ -2,13 +2,13 @@ import { Component, inject } from '@angular/core';
 
 import { GameService } from './game.service';
 import { LogoComponent } from './logo.component';
-import { ScoreListComponent } from './score-list.component';
+import { ScoresComponent } from './scores.component';
 import { PIKACHU, spriteUrl } from './sprites';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [LogoComponent, ScoreListComponent],
+  imports: [LogoComponent, ScoresComponent],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.css',
 })
@@ -17,7 +17,6 @@ export class LobbyComponent {
   readonly mode = this.svc.mode;
   readonly name1 = this.svc.name1;
   readonly name2 = this.svc.name2;
-  readonly pikachuPixel = spriteUrl(PIKACHU);
   readonly pikachuArt = spriteUrl(PIKACHU, true);
 
   value(event: Event): string {

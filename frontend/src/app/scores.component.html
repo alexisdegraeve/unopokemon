@@ -1,7 +1,40 @@
-<aside class="scores panel">
-  <div class="pika-head">
-    <img class="pika" [src]="pikachuPixel" alt="Pikachu" />
-    <h3>🏆 Meilleurs scores</h3>
+<aside class="scores">
+  <div class="flip-inner" [class.flipped]="flipped()">
+    <div class="face front panel" [attr.aria-hidden]="flipped() ? 'true' : null">
+      <div
+        class="card-top"
+        role="button"
+        [attr.tabindex]="flipped() ? -1 : 0"
+        [attr.aria-expanded]="flipped()"
+        aria-label="Retourner la carte pour voir les meilleurs scores"
+        (click)="toggle()"
+        (keydown)="onKey($event)"
+      >
+        <img class="pika" [src]="pikachuPixel" alt="Pikachu" />
+        <h3>🏆 Meilleurs scores</h3>
+        <span class="flip-icon" aria-hidden="true">↻</span>
+      </div>
+      <div class="front-body">
+        <img class="pika-art" [src]="pikachuPixel" alt="" aria-hidden="true" />
+        <p class="muted">Clique en haut de la carte pour voir les meilleurs scores.</p>
+      </div>
+    </div>
+
+    <div class="face back panel" [attr.aria-hidden]="flipped() ? null : 'true'">
+      <div
+        class="card-top"
+        role="button"
+        [attr.tabindex]="flipped() ? 0 : -1"
+        [attr.aria-expanded]="flipped()"
+        aria-label="Retourner la carte pour revenir au recto"
+        (click)="toggle()"
+        (keydown)="onKey($event)"
+      >
+        <img class="pika" [src]="pikachuPixel" alt="Pikachu" />
+        <h3>🏆 Meilleurs scores</h3>
+        <span class="flip-icon" aria-hidden="true">↺</span>
+      </div>
+      <app-score-list />
+    </div>
   </div>
-  <app-score-list />
 </aside>

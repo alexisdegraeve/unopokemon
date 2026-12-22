@@ -23,8 +23,5 @@
     }
     <button class="primary" (click)="start()">Lancer la partie</button>
   </section>
-  <aside class="lobby-scores panel">
-    <h3><img class="pika-mini" [src]="pikachuPixel" alt="" /> 🏆 Meilleurs scores</h3>
-    <app-score-list />
-  </aside>
+  <app-scores class="lobby-scores" />
 </div>

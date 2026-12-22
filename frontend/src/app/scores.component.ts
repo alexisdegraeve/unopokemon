@@ -1,6 +1,5 @@
-import { Component, inject } from '@angular/core';
+import { Component, signal } from '@angular/core';
 
-import { GameService } from './game.service';
 import { PIKACHU, spriteUrl } from './sprites';
 import { ScoreListComponent } from './score-list.component';
 
@@ -12,6 +11,17 @@ import { ScoreListComponent } from './score-list.component';
   styleUrl: './scores.component.css',
 })
 export class ScoresComponent {
-  readonly svc = inject(GameService);
   readonly pikachuPixel = spriteUrl(PIKACHU);
+  readonly flipped = signal(false);
+
+  toggle(): void {
+    this.flipped.update((flipped) => !flipped);
+  }
+
+  onKey(event: KeyboardEvent): void {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      this.toggle();
+    }
+  }
 }
