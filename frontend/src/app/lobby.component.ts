@@ -1,14 +1,14 @@
 import { Component, inject } from '@angular/core';
 
 import { GameService } from './game.service';
-import { PokemonSpriteComponent } from './pokemon-sprite.component';
+import { LogoComponent } from './logo.component';
 import { ScoreListComponent } from './score-list.component';
 import { PIKACHU, spriteUrl } from './sprites';
 
 @Component({
   selector: 'app-lobby',
   standalone: true,
-  imports: [PokemonSpriteComponent, ScoreListComponent],
+  imports: [LogoComponent, ScoreListComponent],
   templateUrl: './lobby.component.html',
   styleUrl: './lobby.component.css',
 })

@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 
 import { GameService } from './game.service';
-import { PIKACHU, spriteUrl } from './sprites';
 import { LobbyComponent } from './lobby.component';
+import { LogoComponent } from './logo.component';
 import { BoardComponent } from './board.component';
 import { ScoresComponent } from './scores.component';
 import { ColorPickerComponent } from './color-picker.component';
@@ -11,7 +11,14 @@ import { EndOverlayComponent } from './end-overlay.component';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [LobbyComponent, BoardComponent, ScoresComponent, ColorPickerComponent, EndOverlayComponent],
+  imports: [
+    LobbyComponent,
+    LogoComponent,
+    BoardComponent,
+    ScoresComponent,
+    ColorPickerComponent,
+    EndOverlayComponent,
+  ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -20,7 +27,6 @@ export class AppComponent {
   readonly game = this.svc.game;
   readonly error = this.svc.error;
   readonly pendingCard = this.svc.pendingCard;
-  readonly pikachuArt = spriteUrl(PIKACHU, true);
 
   reset(): void {
     this.svc.reset();

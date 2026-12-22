@@ -4,16 +4,6 @@
   margin: 0 auto;
   padding: 16px;
 }
-h1 {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: clamp(22px, 4vw, 36px);
-  letter-spacing: 1px;
-  color: #ffcb05;
-  text-shadow: 2px 2px 0 #22345c, 0 0 24px rgba(255, 203, 5, 0.25);
-}
 .top {
   display: flex;
   justify-content: space-between;
@@ -41,21 +31,6 @@ h1 {
   border-radius: 50%;
   background: #f4f4f4;
   border: 3px solid #1b2333;
-}
-.title-pika {
-  width: 52px;
-  height: 52px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
-  animation: pika-wave 1.2s infinite alternate ease-in-out;
-}
-@keyframes pika-wave {
-  from {
-    transform: rotate(-6deg) translateY(0);
-  }
-  to {
-    transform: rotate(6deg) translateY(-4px);
-  }
 }
 .layout {
   display: grid;

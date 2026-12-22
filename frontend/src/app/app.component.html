@@ -1,12 +1,9 @@
-<header class="top">
-  <h1>
-    Uno Pokemon
-    <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
-  </h1>
-  @if (game()) {
+@if (game()) {
+  <header class="top">
+    <app-logo class="compact" />
     <button class="ghost" (click)="reset()">Nouvelle partie</button>
-  }
-</header>
+  </header>
+}
 
 @if (error()) {
   <p class="error">{{ error() }}</p>

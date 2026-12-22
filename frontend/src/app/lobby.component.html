@@ -1,8 +1,9 @@
 <section class="lobby panel">
+  <app-logo />
   <div class="hero">
     <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
   </div>
-  <h2>Attrapez-les tous !</h2>
+  <h2>Perdez-les tous !</h2>
   <div class="modes">
     <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
     <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
