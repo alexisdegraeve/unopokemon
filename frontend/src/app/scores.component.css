@@ -5,9 +5,9 @@
   perspective: 1100px;
 }
 
-/* Flip 3D : le recto donne la hauteur, le verso est superposé. */
+/* Flip 3D : les deux faces occupent la même cellule, la plus haute donne la taille. */
 .flip-inner {
-  position: relative;
+  display: grid;
   min-height: 250px;
   transform-style: preserve-3d;
   transition: transform 0.65s cubic-bezier(0.25, 0.8, 0.3, 1);
@@ -16,6 +16,7 @@
   transform: rotateY(180deg);
 }
 .face {
+  grid-area: 1 / 1;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -23,16 +24,12 @@
   position: relative;
 }
 .back {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
   transform: rotateY(180deg);
 }
 .back app-score-list {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  padding: 4px 2px;
 }
 
 .card-top {

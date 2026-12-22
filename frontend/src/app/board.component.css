@@ -203,6 +203,7 @@
 .uno {
   background: #e53935;
   border-color: #e53935;
+  color: #fff;
   font-weight: 800;
 }
 .uno.armed {
