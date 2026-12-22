@@ -34,11 +34,11 @@
 .seat {
   width: 100%;
   max-width: 220px;
-  background: rgba(13, 22, 42, 0.85);
-  border: 1px solid #2e3d63;
+  background: #fff9;
+  color: #1f2537;
+  border: 1px solid #b9b9b9;
   border-radius: 14px;
   padding: 9px 12px;
-  color: #eaf0ff;
   transition: 0.2s;
 }
 .seat.bot {
@@ -74,7 +74,7 @@
   text-overflow: ellipsis;
 }
 .seat-score {
-  color: #aeb9d4;
+  color: #333;
   font-size: 13px;
   margin: 2px 0 4px;
 }
@@ -96,7 +96,7 @@
 }
 .count {
   margin-left: 8px;
-  color: #aeb9d4;
+  color: #333;
   font-size: 12px;
 }
 .center {
