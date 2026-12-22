@@ -243,6 +243,11 @@
   border: 1px solid #fff;
   vertical-align: middle;
 }
+.board.locked,
+.board.locked button,
+.board.locked [role='button'] {
+  cursor: wait;
+}
 @media (max-width: 640px) {
   .arena {
     grid-template-columns: 1fr 1fr;

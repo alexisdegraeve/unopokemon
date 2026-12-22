@@ -39,6 +39,12 @@ export class BoardComponent {
     this.svc.play(card.id);
   }
 
+  canPlayCard(card: Card): boolean {
+    if (!this.humanTurn()) return false;
+    if (!this.game.must_play_or_pass) return true;
+    return card.id === this.game.drawn_card && this.game.drawn_playable;
+  }
+
   toggleUno(): void {
     const g = this.game;
     if (g.uno_pending === g.current_player) {

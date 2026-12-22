@@ -57,6 +57,8 @@ class Game:
         self.uno_pending: str | None = None
         self.must_play_or_pass = False
         self.drawn_card: str | None = None
+        self.last_draw: dict | None = None
+        self.draw_seq = 0
         self.history: list[dict] = []
         self.start_round()
 
@@ -234,12 +236,19 @@ class Game:
         player = self.player
         card = self.draw_one()
         self.player.hand.append(card)
+        self.last_draw = {
+            "seq": self.draw_seq,
+            "player_id": player.id,
+            "player_name": player.name,
+            "card": card.model_dump(),
+        }
+        self.draw_seq += 1
         if self.can_play(card):
             self.must_play_or_pass = True
             self.drawn_card = card.id
             self.message = f"{self.player.name} pioche {self.card_label(card)} : carte jouable."
         else:
-            self.message = f"{self.player.name} pioche une carte et passe."
+            self.message = f"{self.player.name} pioche {self.card_label(card)} et passe."
             self.advance()
         self.log(self.message, player)
 
@@ -318,6 +327,7 @@ class Game:
     def public_state(self) -> dict:
         current = self.player
         reveal = self.phase != "playing"
+        drawn = next((c for c in current.hand if c.id == self.drawn_card), None)
         return {
             "id": self.id,
             "mode": self.mode,
@@ -345,6 +355,8 @@ class Game:
             "uno_pending": self.uno_pending,
             "must_play_or_pass": self.must_play_or_pass,
             "drawn_card": self.drawn_card,
+            "drawn_playable": drawn is not None and self.can_play(drawn),
+            "last_draw": self.last_draw,
             "winner": self.winner,
             "message": self.message,
             "history": list(self.history),

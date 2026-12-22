@@ -1,4 +1,4 @@
-<section class="board panel">
+<section class="board panel" [class.locked]="game.phase === 'playing' && !humanTurn()">
   <div class="meta">
     <span>Manche {{ game.round }}</span>
     <span>Sens {{ game.direction === 1 ? '↻' : '↺' }}</span>
@@ -69,7 +69,7 @@
         <button
           [class]="'card hand-card c-' + c.color"
           (click)="onCard(c)"
-          [disabled]="game.phase !== 'playing' || !humanTurn()"
+          [disabled]="!canPlayCard(c)"
         >
           <app-pokemon-sprite [color]="c.color" class="figurine" />
           <span class="value">{{ face(c) }}</span>

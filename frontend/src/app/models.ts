@@ -21,6 +21,13 @@ export interface HistoryEntry {
   text: string;
 }
 
+export interface LastDraw {
+  seq: number;
+  player_id: string;
+  player_name: string;
+  card: Card;
+}
+
 export interface GameState {
   id: string;
   mode: 'duo' | 'bots';
@@ -37,6 +44,8 @@ export interface GameState {
   uno_pending: string | null;
   must_play_or_pass: boolean;
   drawn_card: string | null;
+  drawn_playable: boolean;
+  last_draw: LastDraw | null;
   winner: string | null;
   message: string;
   history: HistoryEntry[];

@@ -176,6 +176,39 @@ def test_history_shows_chosen_color_for_wild_cards() -> None:
     assert any("bleu" in entry["text"] for entry in game.history)
 
 
+def test_draw_reveals_card_then_passes() -> None:
+    game = make_game()
+    player = game.player
+    top = game.discard[-1]
+    other = next(c for c in game.COLORS if c != game.active_color)
+    bad = Card(id="bad-draw", color=other, value="9" if top.value != "9" else "8")
+    game.draw_pile.append(bad)
+
+    game.draw(player.id)
+
+    assert bad in player.hand
+    assert game.player is not player
+    draw = game.public_state()["last_draw"]
+    assert draw["player_id"] == player.id
+    assert draw["card"]["id"] == "bad-draw"
+
+
+def test_bot_passes_after_unplayable_draw() -> None:
+    game = make_game(4)
+    game.current = 1
+    bot = game.player
+    bot.hand = []
+    top = game.discard[-1]
+    other = next(c for c in game.COLORS if c != game.active_color)
+    bad = Card(id="bad-bot", color=other, value="9" if top.value != "9" else "8")
+    game.draw_pile.append(bad)
+
+    game.bot_turn()
+
+    assert game.player is not bot
+    assert not game.must_play_or_pass
+
+
 def test_best_score_is_kept_in_db(tmp_path, monkeypatch) -> None:
     import app.db as db
 
