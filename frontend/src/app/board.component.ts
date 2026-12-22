@@ -17,12 +17,17 @@ export class BoardComponent {
 
   readonly svc = inject(GameService);
   readonly unoArmed = this.svc.unoArmed;
+  readonly humanTurn = this.svc.humanTurn;
   readonly face = face;
   readonly colorName = colorName;
   readonly seatOf = seatOf;
 
   minis(count: number): number[] {
     return Array.from({ length: Math.min(count, 6) }, (_, i) => i);
+  }
+
+  playerColor(id: string): string {
+    return this.game.players.find((p) => p.id === id)?.color ?? 'yellow';
   }
 
   onCard(card: Card): void {
@@ -51,6 +56,6 @@ export class BoardComponent {
   }
 
   canDraw(): boolean {
-    return this.game.phase === 'playing' && !this.game.must_play_or_pass;
+    return this.humanTurn() && this.game.phase === 'playing' && !this.game.must_play_or_pass;
   }
 }

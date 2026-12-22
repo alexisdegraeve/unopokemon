@@ -117,7 +117,11 @@ def test_history_logs_actions() -> None:
     player = game.player
     player.hand.append(Card(id="log", color=game.active_color, value="9"))
     game.play(player.id, "log")
-    assert any(player.name in line and "joue" in line for line in game.history)
+    entry = game.history[-1]
+    assert entry["player"] == player.name
+    assert entry["color"] == player.color
+    assert entry["time"]
+    assert player.name in entry["text"] and "joue" in entry["text"]
     assert game.public_state()["history"] == game.history
 
 

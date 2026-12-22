@@ -34,17 +34,15 @@ def get_game(game_id: str) -> Game:
     return game
 
 
-def run_bots(game: Game) -> None:
-    guard = 0
-    while game.phase == "playing" and game.player.is_bot and guard < 100:
-        game.bot_turn()
-        guard += 1
-
-
 def finish(game: Game) -> dict:
-    run_bots(game)
     save_scores(game.players)
     return game.public_state()
+
+
+def bot_action(game: Game) -> None:
+    if game.phase != "playing" or not game.player.is_bot:
+        raise RuleError("Ce n'est pas au tour d'un bot.")
+    game.bot_turn()
 
 
 def act(game_id: str, action: Callable[[Game], None]) -> dict:
@@ -99,6 +97,12 @@ def pass_turn(game_id: str, payload: PlayerId) -> dict:
 @app.post("/api/games/{game_id}/uno")
 def call_uno(game_id: str, payload: PlayerId) -> dict:
     return act(game_id, lambda g: g.call_uno(payload.player_id))
+
+
+@app.post("/api/games/{game_id}/bot")
+def bot_step(game_id: str) -> dict:
+    """Joue un seul tour de bot : le frontend enchaîne avec un petit délai."""
+    return act(game_id, bot_action)
 
 
 @app.post("/api/games/{game_id}/next-round")

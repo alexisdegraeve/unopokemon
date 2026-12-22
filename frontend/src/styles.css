@@ -181,3 +181,20 @@ button.active,
 .c-wild {
   background: conic-gradient(from 45deg, #e53935, #fdd835, #43a047, #1e88e5, #e53935);
 }
+
+/* Couleurs des joueurs, réutilisées dans le plateau et l'historique. */
+.pc-red {
+  --pc: #e53935;
+}
+.pc-blue {
+  --pc: #1e88e5;
+}
+.pc-green {
+  --pc: #43a047;
+}
+.pc-yellow {
+  --pc: #f2b705;
+}
+.pc-wild {
+  --pc: #b58100;
+}

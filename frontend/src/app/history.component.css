@@ -12,20 +12,32 @@
   flex-direction: column;
   gap: 6px;
 }
-.log li {
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   font-size: 13px;
   line-height: 1.35;
   padding: 6px 8px;
   border-radius: 8px;
   background: rgba(31, 37, 55, 0.06);
-  border-left: 3px solid rgba(255, 203, 5, 0.8);
+  border-left: 3px solid var(--pc, #b58100);
 }
-.log li:first-child {
-  background: rgba(255, 203, 5, 0.18);
-  border-left-color: #b58100;
+.entry:first-child {
+  background: rgba(31, 37, 55, 0.12);
   font-weight: 600;
+}
+.time {
+  flex: none;
+  font-size: 11px;
+  color: #5d6780;
+  font-variant-numeric: tabular-nums;
+}
+.text {
+  min-width: 0;
 }
 .log li.muted {
   background: none;
   border-left-color: transparent;
+  font-weight: 400;
 }

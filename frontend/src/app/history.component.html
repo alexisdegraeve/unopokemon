@@ -1,8 +1,11 @@
 <aside class="history panel">
   <h3>📜 Historique</h3>
   <ol class="log">
-    @for (line of lines(); track $index) {
-      <li>{{ line }}</li>
+    @for (entry of lines(); track $index) {
+      <li [class]="'entry pc-' + entry.color">
+        <span class="time">{{ entry.time }}</span>
+        <span class="text">{{ entry.text }}</span>
+      </li>
     } @empty {
       <li class="muted">Aucune action pour le moment.</li>
     }

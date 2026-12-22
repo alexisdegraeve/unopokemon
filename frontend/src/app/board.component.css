@@ -99,6 +99,30 @@
   color: #333;
   font-size: 12px;
 }
+.player-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pc, #f2b705);
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  vertical-align: -1px;
+  margin-right: 4px;
+  flex: none;
+}
+.turn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.waiting {
+  color: #7a4d00;
+}
+.hand-waiting {
+  align-items: center;
+  justify-content: center;
+}
 .center {
   grid-area: center;
   display: flex;

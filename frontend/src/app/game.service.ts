@@ -1,11 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 
 import { BestScore, Card, GameState } from './models';
+
+const BOT_DELAY = 800;
 
 @Injectable({ providedIn: 'root' })
 export class GameService {
   private readonly http = inject(HttpClient);
+  private botTimer: ReturnType<typeof setTimeout> | null = null;
 
   readonly game = signal<GameState | null>(null);
   readonly best = signal<BestScore[]>([]);
@@ -19,6 +22,13 @@ export class GameService {
   readonly pendingCard = signal<Card | null>(null);
   readonly colors = ['red', 'yellow', 'green', 'blue'];
 
+  /** Vrai quand le joueur courant est humain : le seul moment où on peut agir. */
+  readonly humanTurn = computed(() => {
+    const game = this.game();
+    if (!game || game.phase !== 'playing') return false;
+    return game.players.some((p) => p.id === game.current_player && !p.is_bot);
+  });
+
   constructor() {
     this.loadBest();
   }
@@ -31,12 +41,13 @@ export class GameService {
   }
 
   create(mode: 'duo' | 'bots', names: string[]): void {
+    this.stopBots();
     this.post('/api/games', { mode, names });
   }
 
   play(cardId: string, color?: string): void {
     const game = this.game();
-    if (!game) return;
+    if (!game || !this.humanTurn()) return;
     this.post(`/api/games/${game.id}/play`, {
       player_id: game.current_player,
       card_id: cardId,
@@ -65,6 +76,7 @@ export class GameService {
   }
 
   reset(): void {
+    this.stopBots();
     this.game.set(null);
     this.unoArmed.set(false);
     this.pendingCard.set(null);
@@ -72,8 +84,28 @@ export class GameService {
 
   private playerAction(action: 'draw' | 'pass' | 'uno'): void {
     const game = this.game();
-    if (!game) return;
+    if (!game || !this.humanTurn()) return;
     this.post(`/api/games/${game.id}/${action}`, { player_id: game.current_player });
+  }
+
+  /** Enchaîne les tours des bots avec un petit délai pour suivre leurs actions. */
+  private scheduleBots(): void {
+    this.stopBots();
+    const game = this.game();
+    if (!game || game.phase !== 'playing') return;
+    const current = game.players.find((p) => p.id === game.current_player);
+    if (!current?.is_bot) return;
+    this.botTimer = setTimeout(() => {
+      this.botTimer = null;
+      this.post(`/api/games/${game.id}/bot`, {});
+    }, BOT_DELAY);
+  }
+
+  private stopBots(): void {
+    if (this.botTimer !== null) {
+      clearTimeout(this.botTimer);
+      this.botTimer = null;
+    }
   }
 
   private post(url: string, body: unknown): void {
@@ -82,6 +114,7 @@ export class GameService {
       next: (game) => {
         this.game.set(game);
         this.loadBest();
+        this.scheduleBots();
       },
       error: (err) => this.error.set(err?.error?.detail ?? 'Erreur réseau.'),
     });

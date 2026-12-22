@@ -8,9 +8,17 @@ export interface PlayerView {
   id: string;
   name: string;
   is_bot: boolean;
+  color: string;
   card_count: number;
   score: number;
   hand: Card[] | null;
+}
+
+export interface HistoryEntry {
+  time: string;
+  player: string;
+  color: string;
+  text: string;
 }
 
 export interface GameState {
@@ -31,7 +39,7 @@ export interface GameState {
   drawn_card: string | null;
   winner: string | null;
   message: string;
-  history: string[];
+  history: HistoryEntry[];
 }
 
 export interface BestScore {
