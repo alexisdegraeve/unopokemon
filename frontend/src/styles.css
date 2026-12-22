@@ -2,18 +2,76 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  min-height: 100%;
+html {
+  background: #070b14;
 }
 
 body {
   margin: 0;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   color: #eaf0ff;
-  background:
-    radial-gradient(circle at 20% 0%, #1b2a4a 0, #0a1020 45%, #070b14 100%);
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/*
+ * Fond animé « diamant » : 6 couleurs douces autour de #ff9966 → #ff5e62.
+ * Le flou et le voile sombre gardent le texte lisible.
+ */
+body::before {
+  content: '';
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 150vmax;
+  height: 150vmax;
+  margin: -75vmax 0 0 -75vmax;
+  background: conic-gradient(
+    from 45deg,
+    #ff9966,
+    #ff5e62,
+    #ff8fa3,
+    #9b5de5,
+    #4cc9f0,
+    #ffcb05,
+    #ff9966
+  );
+  filter: blur(80px) saturate(1.15);
+  opacity: 0.85;
+  animation: diamond-drift 45s linear infinite;
+  pointer-events: none;
+}
+
+/* Voile sombre : couleurs adoucies et texte lisible. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  /* background:
+    radial-gradient(circle at 20% 0%, rgba(27, 42, 74, 0.4), transparent 55%),
+    radial-gradient(circle at 85% 100%, rgba(7, 11, 20, 0.8), transparent 65%),
+    linear-gradient(180deg, rgba(7, 11, 20, 0.45), rgba(7, 11, 20, 0.65)); */
+  pointer-events: none;
+}
+
+@keyframes diamond-drift {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.07);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
 }
 
 h2,
@@ -65,7 +123,7 @@ button.active,
   background: transparent;
 }
 .panel {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3));
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 20px;
   padding: 16px;
