@@ -49,20 +49,27 @@
   </div>
 
   <div class="hand-head">
-    @if (humanTurn()) {
+    @if (currentIsHuman()) {
       <h3>Main de {{ game.current_name }}</h3>
-      <button class="uno" [class.armed]="unoArmed()" (click)="toggleUno()">UNO !</button>
+      <button
+        class="uno"
+        [class.armed]="unoArmed()"
+        [disabled]="!humanTurn()"
+        (click)="toggleUno()"
+      >
+        UNO !
+      </button>
     } @else {
       <h3 class="waiting">⏳ {{ game.current_name }} joue…</h3>
     }
   </div>
-  @if (humanTurn()) {
+  @if (currentIsHuman()) {
     <div class="hand">
       @for (c of game.hand; track c.id) {
         <button
           [class]="'card hand-card c-' + c.color"
           (click)="onCard(c)"
-          [disabled]="game.phase !== 'playing'"
+          [disabled]="game.phase !== 'playing' || !humanTurn()"
         >
           <app-pokemon-sprite [color]="c.color" class="figurine" />
           <span class="value">{{ face(c) }}</span>

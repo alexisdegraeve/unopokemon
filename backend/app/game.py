@@ -23,6 +23,7 @@ class Player:
 
 class Game:
     COLORS = ("red", "yellow", "green", "blue")
+    COLOR_NAMES = {"red": "rouge", "yellow": "jaune", "green": "vert", "blue": "bleu"}
     PLAYER_COLORS = ("yellow", "red", "blue", "green")
 
     def __init__(self, game_id: str, mode: str = "duo", names: list[str] | None = None) -> None:
@@ -192,16 +193,38 @@ class Game:
         effect = card.value
         if effect == "reverse":
             self.direction *= -1
+        penalty = ""
+        penalty_player: Player | None = None
         if effect in ("draw2", "wild4"):
-            self.give(self.next_player(), 2 if effect == "draw2" else 4)
-        self.advance()
-        if effect in ("skip", "draw2", "wild4") or (
-            effect == "reverse" and len(self.players) == 2
-        ):
+            penalty_player = self.next_player()
+            amount = 2 if effect == "draw2" else 4
+            self.give(penalty_player, amount)
+            penalty = (
+                f"{penalty_player.name} pioche {amount} cartes "
+                f"({self.card_label(card)} de {player.name})."
+            )
+
+        # +2, +4 et Passer sautent le joueur suivant : un seul calcul du nombre
+        # de cases à avancer (jamais d'incrément en double).
+        # À 2 joueurs, +2/+4 : l'adversaire pioche puis joue quand même.
+        steps = 1
+        if effect == "skip":
+            steps = 2
+        elif effect in ("draw2", "wild4"):
+            steps = 1 if len(self.players) == 2 else 2
+        elif effect == "reverse" and len(self.players) == 2:
+            steps = 2
+        for _ in range(steps):
             self.advance()
+
+        label = self.card_label(card)
+        if card.color == "wild" and color:
+            label += f" (couleur : {self.COLOR_NAMES[color]})"
         suffix = " UNO !" if len(player.hand) == 1 and uno else ""
-        self.message = f"{player.name} joue {self.card_label(card)}.{suffix}"
+        self.message = f"{player.name} joue {label}.{suffix}"
         self.log(self.message, player)
+        if penalty_player:
+            self.log(penalty, penalty_player)
 
     def draw(self, player_id: str) -> None:
         self.require_turn(player_id)

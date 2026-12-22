@@ -18,6 +18,7 @@ export class BoardComponent {
   readonly svc = inject(GameService);
   readonly unoArmed = this.svc.unoArmed;
   readonly humanTurn = this.svc.humanTurn;
+  readonly currentIsHuman = this.svc.currentIsHuman;
   readonly face = face;
   readonly colorName = colorName;
   readonly seatOf = seatOf;

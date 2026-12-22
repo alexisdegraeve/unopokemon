@@ -11,12 +11,23 @@ class FakePlayer:
         self.score = score
 
 
-def make_game() -> Game:
-    game = Game("test", "duo", ["Alice", "Bob"])
+def make_game(count: int = 2) -> Game:
+    if count == 2:
+        game = Game("test", "duo", ["Alice", "Bob"])
+    else:
+        game = Game("test", "bots", ["A", "B", "C", "D"])
     # Déterminisme : la carte retournée peut avoir changé le tour / le sens.
     game.current = 0
     game.direction = 1
     return game
+
+
+def play_effect(game: Game, value: str) -> None:
+    player = game.player
+    color = "wild" if value == "wild4" else game.active_color
+    card = Card(id=f"effect-{value}", color=color, value=value)
+    player.hand.append(card)
+    game.play(player.id, card.id, "green" if value == "wild4" else None)
 
 
 def test_deck_is_complete() -> None:
@@ -53,35 +64,55 @@ def test_play_matching_color_and_reject_invalid() -> None:
         game.play(player.id, "bad")
 
 
-def test_draw_two_gives_cards_and_skips() -> None:
-    game = make_game()
-    player = game.player
+@pytest.mark.parametrize("count,expected", [(2, 1), (4, 2)])
+@pytest.mark.parametrize("value,draw", [("draw2", 2), ("wild4", 4)])
+def test_draw_effects_advance_turn(
+    count: int, expected: int, value: str, draw: int
+) -> None:
+    game = make_game(count)
     victim = game.next_player()
     before = len(victim.hand)
-    player.hand.append(Card(id="d2", color=game.active_color, value="draw2"))
-    game.play(player.id, "d2")
-    assert len(victim.hand) == before + 2
-    assert game.player is player
+
+    play_effect(game, value)
+
+    assert len(victim.hand) == before + draw
+    assert game.current == expected
+    assert game.player is game.players[expected]
+    # À 2 joueurs l'adversaire joue après avoir pioché ; à 4 il est sauté.
+    assert game.player is victim if count == 2 else game.player is not victim
+    if value == "wild4":
+        assert game.active_color == "green"
+
+
+@pytest.mark.parametrize("count,expected", [(2, 0), (4, 2)])
+def test_skip_skips_next_player(count: int, expected: int) -> None:
+    game = make_game(count)
+    victim = game.next_player()
+
+    play_effect(game, "skip")
+
+    assert game.current == expected
+    assert game.player is not victim
 
 
 def test_reverse_acts_as_skip_with_two_players() -> None:
     game = make_game()
     player = game.player
-    player.hand.append(Card(id="rev", color=game.active_color, value="reverse"))
-    game.play(player.id, "rev")
+    play_effect(game, "reverse")
     assert game.player is player
 
 
-def test_wild_four_draws_and_sets_color() -> None:
-    game = make_game()
-    player = game.player
+def test_wild_four_follows_direction_with_four_players() -> None:
+    game = make_game(4)
+    game.current = 1
+    game.direction = -1
     victim = game.next_player()
     before = len(victim.hand)
-    player.hand.append(Card(id="w4", color="wild", value="wild4"))
-    game.play(player.id, "w4", "green")
-    assert game.active_color == "green"
+
+    play_effect(game, "wild4")
+
     assert len(victim.hand) == before + 4
-    assert game.player is player
+    assert game.current == (1 + 2 * -1) % 4
 
 
 def test_round_end_and_scoring() -> None:
@@ -123,6 +154,26 @@ def test_history_logs_actions() -> None:
     assert entry["time"]
     assert player.name in entry["text"] and "joue" in entry["text"]
     assert game.public_state()["history"] == game.history
+
+
+def test_history_logs_penalty_draw() -> None:
+    game = make_game()
+    play_effect(game, "draw2")
+    assert any("pioche 2 cartes" in entry["text"] for entry in game.history)
+
+
+def test_history_shows_chosen_color_for_wild_cards() -> None:
+    game = make_game()
+    player = game.player
+    player.hand.append(Card(id="w4-color", color="wild", value="wild4"))
+    game.play(player.id, "w4-color", "green")
+    assert any("vert" in entry["text"] for entry in game.history)
+
+    game = make_game()
+    player = game.player
+    player.hand.append(Card(id="w-color", color="wild", value="wild"))
+    game.play(player.id, "w-color", "blue")
+    assert any("bleu" in entry["text"] for entry in game.history)
 
 
 def test_best_score_is_kept_in_db(tmp_path, monkeypatch) -> None:
