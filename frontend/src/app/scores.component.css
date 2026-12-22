@@ -47,7 +47,7 @@
   transition: background 0.15s;
 }
 .card-top:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(31, 37, 55, 0.08);
 }
 .card-top h3 {
   flex: 1;
@@ -58,7 +58,7 @@
   outline-offset: 2px;
 }
 .flip-icon {
-  color: #ffcb05;
+  color: #b58100;
   font-size: 20px;
   line-height: 1;
 }

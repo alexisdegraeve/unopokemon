@@ -9,7 +9,7 @@ html {
 body {
   margin: 0;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-  color: #eaf0ff;
+  color: #1f2537;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -39,7 +39,9 @@ body::before {
   );
   filter: blur(80px) saturate(1.15);
   opacity: 0.85;
-  animation: diamond-drift 45s linear infinite;
+  animation:
+    diamond-drift 45s linear infinite,
+    hue-drift 120s linear infinite;
   pointer-events: none;
 }
 
@@ -68,6 +70,16 @@ body::after {
   }
 }
 
+/* Rotation de teinte très lente : les couleurs glissent sans à-coups. */
+@keyframes hue-drift {
+  from {
+    filter: blur(80px) saturate(1.15) hue-rotate(0deg);
+  }
+  to {
+    filter: blur(80px) saturate(1.15) hue-rotate(360deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   body::before {
     animation: none;
@@ -83,7 +95,7 @@ label {
   flex-direction: column;
   gap: 6px;
   font-size: 14px;
-  color: #c9d3e6;
+  color: #3b4560;
   text-align: left;
 }
 input {
@@ -121,6 +133,8 @@ button.active,
 }
 .ghost {
   background: transparent;
+  color: #1f2537;
+  border-color: rgba(31, 37, 55, 0.3);
 }
 .panel {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.3));
@@ -131,7 +145,7 @@ button.active,
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
 }
 .muted {
-  color: #8794b1;
+  color: #5d6780;
 }
 .overlay {
   position: fixed;

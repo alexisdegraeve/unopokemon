@@ -1,5 +1,6 @@
 .end-box {
   background: #141d33;
+  color: #eaf0ff;
   border: 1px solid #35405c;
   border-radius: 22px;
   padding: 26px;
@@ -7,6 +8,10 @@
   max-width: 420px;
   width: 100%;
   animation: pop 0.35s ease-out;
+}
+.end-box .ghost {
+  color: #eaf0ff;
+  border-color: #3b4a6b;
 }
 .overlay.win .end-box {
   border-color: #ffcb05;
