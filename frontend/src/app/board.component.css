@@ -156,24 +156,24 @@
   justify-content: center;
 }
 .back-icon {
-    width: 30px;
-    height: 30px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
-    border: 3px solid #1b2333;
-    background: linear-gradient(#ee1515 0 45%, #1b2333 45% 55%, #f4f4f4 55% 100%);
+    border: 3px solid #fff;
+    background: linear-gradient(#ffcb05  0 45%, #fff 45% 55%, #f4f4f4 55% 100%);
     position: relative;
     flex: none;
     box-shadow: 0 3px 10px #00000059;
     transform-origin: 50% 50%; /* centre de la boîte */
-    animation: spin-45 2s linear infinite;
+    animation: spin-360 5s linear infinite;
 }
 
-@keyframes spin-45 {
+@keyframes spin-360 {
   from {
     transform: rotate(0deg);
   }
   to {
-    transform: rotate(45deg);
+    transform: rotate(360deg);
   }
 }
 
