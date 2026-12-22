@@ -11,6 +11,26 @@
   gap: 12px;
   margin-bottom: 14px;
 }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.title-pika {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  animation: pika-wave 1.2s infinite alternate ease-in-out;
+}
+@keyframes pika-wave {
+  from {
+    transform: rotate(-6deg) translateY(0);
+  }
+  to {
+    transform: rotate(6deg) translateY(-4px);
+  }
+}
 .ball {
   width: 30px;
   height: 30px;

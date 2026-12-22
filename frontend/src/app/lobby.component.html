@@ -1,28 +1,30 @@
-<section class="lobby panel">
-  <app-logo />
-  <div class="hero">
-    <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
-  </div>
-  <h2>Perdez-les tous !</h2>
-  <div class="modes">
-    <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
-    <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
-      🤖 1 joueur + 3 bots
-    </button>
-  </div>
-  <label>
-    Joueur 1
-    <input [value]="name1()" (input)="name1.set(value($event))" placeholder="Votre nom" />
-  </label>
-  @if (mode() === 'duo') {
+<div class="lobby">
+  <section class="lobby-main panel">
+    <app-logo />
+    <div class="hero">
+      <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
+    </div>
+    <h2>Perdez-les tous !</h2>
+    <div class="modes">
+      <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
+      <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
+        🤖 1 joueur + 3 bots
+      </button>
+    </div>
     <label>
-      Joueur 2
-      <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
+      Joueur 1
+      <input [value]="name1()" (input)="name1.set(value($event))" placeholder="Votre nom" />
     </label>
-  }
-  <button class="primary" (click)="start()">Lancer la partie</button>
-  <div class="lobby-scores">
+    @if (mode() === 'duo') {
+      <label>
+        Joueur 2
+        <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
+      </label>
+    }
+    <button class="primary" (click)="start()">Lancer la partie</button>
+  </section>
+  <aside class="lobby-scores panel">
     <h3><img class="pika-mini" [src]="pikachuPixel" alt="" /> 🏆 Meilleurs scores</h3>
     <app-score-list />
-  </div>
-</section>
+  </aside>
+</div>

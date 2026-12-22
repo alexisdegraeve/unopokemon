@@ -1,10 +1,22 @@
 .lobby {
-  max-width: 500px;
-  margin: 32px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 440px);
+  grid-template-areas: 'scores main';
+  gap: 18px;
+  align-items: start;
+  max-width: 800px;
+  margin: 18px auto;
+}
+.lobby-main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   text-align: center;
+}
+.lobby-scores {
+  grid-area: scores;
+  text-align: left;
 }
 .hero {
   display: flex;
@@ -21,12 +33,6 @@
   flex-wrap: wrap;
   justify-content: center;
 }
-.lobby-scores {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  padding-top: 12px;
-  margin-top: 4px;
-  text-align: left;
-}
 .pika-mini {
   width: 22px;
   height: 22px;
@@ -36,4 +42,13 @@
 }
 .title-pika {
   height: 10rem;
+}
+@media (max-width: 780px) {
+  .lobby {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'main'
+      'scores';
+    max-width: 500px;
+  }
 }

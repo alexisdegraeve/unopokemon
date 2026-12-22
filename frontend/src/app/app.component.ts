@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 
 import { GameService } from './game.service';
+import { PIKACHU, spriteUrl } from './sprites';
 import { LobbyComponent } from './lobby.component';
 import { LogoComponent } from './logo.component';
 import { BoardComponent } from './board.component';
@@ -27,6 +28,7 @@ export class AppComponent {
   readonly game = this.svc.game;
   readonly error = this.svc.error;
   readonly pendingCard = this.svc.pendingCard;
+  readonly pikachuArt = spriteUrl(PIKACHU, true);
 
   reset(): void {
     this.svc.reset();
