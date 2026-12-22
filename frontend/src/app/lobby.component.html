@@ -1,27 +1,66 @@
 <div class="lobby">
-  <section class="lobby-main panel">
-    <app-logo />
-    <div class="hero">
-      <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
+  <section class="lobby-main">
+    <div class="flip-inner" [class.flipped]="flipped()">
+      <div
+        class="face front panel"
+        [attr.inert]="flipped() ? '' : null"
+        [attr.aria-hidden]="flipped() ? 'true' : null"
+      >
+        <div
+          class="card-top"
+          role="button"
+          [attr.tabindex]="flipped() ? -1 : 0"
+          [attr.aria-expanded]="flipped()"
+          aria-label="Retourner la carte pour voir les meilleurs scores"
+          (click)="toggle()"
+          (keydown)="onKey($event)"
+        >
+          <app-logo />
+          <span class="flip-icon" aria-hidden="true">↻</span>
+        </div>
+        <div class="hero">
+          <img class="title-pika" [src]="pikachuArt" alt="Pikachu" />
+        </div>
+        <h2>Perdez-les tous !</h2>
+        <div class="modes">
+          <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
+          <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
+            🤖 1 joueur + 3 bots
+          </button>
+        </div>
+        <label>
+          Joueur 1
+          <input [value]="name1()" (input)="name1.set(value($event))" placeholder="Votre nom" />
+        </label>
+        @if (mode() === 'duo') {
+          <label>
+            Joueur 2
+            <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
+          </label>
+        }
+        <button class="primary" (click)="start()">Lancer la partie</button>
+      </div>
+
+      <div
+        class="face back panel"
+        [attr.inert]="flipped() ? null : ''"
+        [attr.aria-hidden]="flipped() ? null : 'true'"
+      >
+        <div
+          class="card-top back-top"
+          role="button"
+          [attr.tabindex]="flipped() ? 0 : -1"
+          [attr.aria-expanded]="flipped()"
+          aria-label="Retourner la carte pour revenir au menu"
+          (click)="toggle()"
+          (keydown)="onKey($event)"
+        >
+          <img class="pika" [src]="pikachuPixel" alt="Pikachu" />
+          <h3>🏆 Meilleurs scores</h3>
+          <span class="flip-icon" aria-hidden="true">↺</span>
+        </div>
+        <app-score-list />
+      </div>
     </div>
-    <h2>Perdez-les tous !</h2>
-    <div class="modes">
-      <button [class.active]="mode() === 'duo'" (click)="mode.set('duo')">👥 2 joueurs</button>
-      <button [class.active]="mode() === 'bots'" (click)="mode.set('bots')">
-        🤖 1 joueur + 3 bots
-      </button>
-    </div>
-    <label>
-      Joueur 1
-      <input [value]="name1()" (input)="name1.set(value($event))" placeholder="Votre nom" />
-    </label>
-    @if (mode() === 'duo') {
-      <label>
-        Joueur 2
-        <input [value]="name2()" (input)="name2.set(value($event))" placeholder="Adversaire" />
-      </label>
-    }
-    <button class="primary" (click)="start()">Lancer la partie</button>
   </section>
-  <app-scores class="lobby-scores" />
 </div>
