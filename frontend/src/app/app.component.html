@@ -17,7 +17,10 @@
 } @else if (game(); as g) {
   <main class="layout">
     <app-board [game]="g" />
-    <app-scores />
+    <div class="side">
+      <app-history />
+      <app-scores />
+    </div>
   </main>
   @if (pendingCard()) {
     <app-color-picker />

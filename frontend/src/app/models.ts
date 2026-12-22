@@ -31,6 +31,7 @@ export interface GameState {
   drawn_card: string | null;
   winner: string | null;
   message: string;
+  history: string[];
 }
 
 export interface BestScore {

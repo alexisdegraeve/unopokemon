@@ -5,6 +5,7 @@ import { PIKACHU, spriteUrl } from './sprites';
 import { LobbyComponent } from './lobby.component';
 import { LogoComponent } from './logo.component';
 import { BoardComponent } from './board.component';
+import { HistoryComponent } from './history.component';
 import { ScoresComponent } from './scores.component';
 import { ColorPickerComponent } from './color-picker.component';
 import { EndOverlayComponent } from './end-overlay.component';
@@ -16,6 +17,7 @@ import { EndOverlayComponent } from './end-overlay.component';
     LobbyComponent,
     LogoComponent,
     BoardComponent,
+    HistoryComponent,
     ScoresComponent,
     ColorPickerComponent,
     EndOverlayComponent,

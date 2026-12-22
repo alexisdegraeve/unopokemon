@@ -50,12 +50,18 @@ class Game:
         self.uno_pending: str | None = None
         self.must_play_or_pass = False
         self.drawn_card: str | None = None
+        self.history: list[str] = []
         self.start_round()
 
     # --- helpers ---------------------------------------------------------
     @property
     def player(self) -> Player:
         return self.players[self.current]
+
+    def log(self, text: str) -> None:
+        self.history.append(text)
+        if len(self.history) > 40:
+            del self.history[:-40]
 
     def by_id(self, player_id: str) -> Player:
         for player in self.players:
@@ -97,6 +103,7 @@ class Game:
             target = self.by_id(self.uno_pending)
             self.give(target, 2)
             self.message = f"{target.name} n'a pas annoncé UNO : +2 cartes."
+            self.log(self.message)
             self.uno_pending = None
 
     # --- manche ----------------------------------------------------------
@@ -137,6 +144,7 @@ class Game:
         elif top.value == "draw2":
             self.give(self.player, 2)
             self.advance()
+        self.log(self.message)
 
     # --- actions ---------------------------------------------------------
     def play(self, player_id: str, card_id: str, color: str | None = None, uno: bool = False) -> None:
@@ -180,6 +188,7 @@ class Game:
             self.advance()
         suffix = " UNO !" if len(player.hand) == 1 and uno else ""
         self.message = f"{player.name} joue {self.card_label(card)}.{suffix}"
+        self.log(self.message)
 
     def draw(self, player_id: str) -> None:
         self.require_turn(player_id)
@@ -195,6 +204,7 @@ class Game:
         else:
             self.message = f"{self.player.name} pioche une carte et passe."
             self.advance()
+        self.log(self.message)
 
     def pass_turn(self, player_id: str) -> None:
         self.require_turn(player_id)
@@ -203,6 +213,7 @@ class Game:
         self.must_play_or_pass = False
         self.drawn_card = None
         self.message = f"{self.player.name} passe son tour."
+        self.log(self.message)
         self.advance()
 
     def call_uno(self, player_id: str) -> None:
@@ -211,6 +222,7 @@ class Game:
         player = self.by_id(player_id)
         self.uno_pending = None
         self.message = f"{player.name} annonce UNO !"
+        self.log(self.message)
 
     def end_round(self, winner: Player) -> None:
         points = sum(
@@ -220,6 +232,7 @@ class Game:
         self.winner = winner.id
         self.phase = "game_over" if winner.score >= 500 else "round_over"
         self.message = f"{winner.name} remporte la manche (+{points} points) !"
+        self.log(self.message)
 
     def next_round(self) -> None:
         if self.phase != "round_over":
@@ -296,4 +309,5 @@ class Game:
             "drawn_card": self.drawn_card,
             "winner": self.winner,
             "message": self.message,
+            "history": list(self.history),
         }

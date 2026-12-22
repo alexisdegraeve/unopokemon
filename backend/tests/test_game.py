@@ -112,6 +112,15 @@ def test_uno_penalty_when_not_called() -> None:
     assert len(player.hand) == before + 2
 
 
+def test_history_logs_actions() -> None:
+    game = make_game()
+    player = game.player
+    player.hand.append(Card(id="log", color=game.active_color, value="9"))
+    game.play(player.id, "log")
+    assert any(player.name in line and "joue" in line for line in game.history)
+    assert game.public_state()["history"] == game.history
+
+
 def test_best_score_is_kept_in_db(tmp_path, monkeypatch) -> None:
     import app.db as db
 

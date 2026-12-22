@@ -1,0 +1,10 @@
+<aside class="history panel">
+  <h3>📜 Historique</h3>
+  <ol class="log">
+    @for (line of lines(); track $index) {
+      <li>{{ line }}</li>
+    } @empty {
+      <li class="muted">Aucune action pour le moment.</li>
+    }
+  </ol>
+</aside>

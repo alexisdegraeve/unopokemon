@@ -58,6 +58,12 @@
   gap: 16px;
   margin-top: 8px;
 }
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
 .error {
   background: #51202a;
   border: 1px solid #a33;
